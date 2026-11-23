@@ -68,6 +68,14 @@
   .prog { display: flex; align-items: center; gap: 1vw; font-size: 1.8vh; color: #c9dcf3; text-transform: uppercase; letter-spacing: .08em; }
   .track { flex: 1; height: .9vh; background: rgba(255,255,255,.25); border-radius: 1vh; overflow: hidden; }
   .fill { height: 100%; width: 0; background: #f7e86a; border-radius: 1vh; }
+  .banner { display: none; align-items: center; justify-content: center; gap: 1.4vw; flex-wrap: wrap; background: linear-gradient(90deg, #f7e86a, #ffc93c); color: #1a1a1a; border-radius: 1.4vh; padding: .8vh 1.5vw; font-weight: 800; font-size: 3.6vh; text-transform: uppercase; letter-spacing: .04em; text-align: center; }
+  .banner small { font-size: 2.1vh; font-weight: 700; text-transform: none; letter-spacing: 0; }
+  .rhum.arrive-on { border-left: none; box-shadow: 0 0 0 .5vh #f7e86a, 0 0 4vh rgba(247,232,106,.5); animation: halo 2.8s ease-in-out infinite; }
+  .rhum.arrive-on .banner { display: flex; }
+  .rhum.arrive-on .prog { display: none; }
+  .rhum.arrive-on .rk { background: #f7e86a; box-shadow: 0 0 2.4vh rgba(247,232,106,.65); }
+  @keyframes halo { 50% { box-shadow: 0 0 0 .5vh #f7e86a, 0 0 8vh rgba(247,232,106,.9); } }
+  @media (prefers-reduced-motion: reduce) { .rhum.arrive-on { animation: none; } }
   .libre { grid-area: libre; background: rgba(107,15,42,.72); box-shadow: inset 0 0 0 .4vh rgba(255,255,255,.18); }
   .libre .label { color: rgba(255,255,255,.75); }
   .libre-body { flex: 1; display: flex; align-items: center; gap: 2vw; min-height: 0; }
@@ -119,7 +127,8 @@
     <div id="wdays"></div>
   </section>
 
-  <section class="card rhum">
+  <section class="card rhum" id="rhumCard">
+    <div class="banner" id="banner"></div>
     <div class="rrow">
       <div class="rk"><div class="rk-n" id="rkN">–</div><div class="rk-c" id="rkC"></div></div>
       <div class="rn"><div class="rn-l" id="rnL">⛵ Route du Rhum</div><div class="rn-n" id="rnN"></div></div>
@@ -354,7 +363,14 @@
     skipper: "Christophe Bachmann", bateau: "Grain de Sable", categorie: "Vintage Mono", classement: "6e",
     milles: "401", km: "743", noeuds: "9,2", kmh: "17,0",
     ecartTexte: "En tête", ecartLabel: "7,0 milles d’avance sur T. Pilliard",
-    route: 88, maj: "20/11 à 7 h", pointage: "", live: false
+    route: 88, maj: "20/11 à 7 h", pointage: "", live: false,
+    // ARRIVÉE : mettre arrive à false pour revenir à l’affichage de course
+    arrive: true,
+    arriveQuand: "Dimanche 22 novembre à 16 h 33",
+    rangFinal: "Arrivé 6e sur 12",
+    temps: "21 j 3 h 31", tempsLabel: "temps de course (21 j 3 h 31 min 45 s)",
+    moyenne: "6,96 nœuds", moyenneLabel: "12,9 km/h de moyenne",
+    apresVainqueur: "+133 h 54", vainqueur: "K. Le Borgne"
   };
   function titre(t) { return t.trim().toLowerCase().replace(/(^|[\s-])\S/g, function (m) { return m.toUpperCase(); }); }
   function fmt(n, d) { return n.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }); }
@@ -409,6 +425,20 @@
     set("s3", b.ecartTexte); set("s3l", b.ecartLabel);
     set("routeTxt", b.route + " % de la route" + (MODE_MANUEL ? " · valeurs du " + b.maj : (b.live && b.pointage ? (b.vieux ? " · ⚠ ancien pointage : " : " · pointage de ") + b.pointage : " · valeurs non actualisées")));
     document.getElementById("fill").style.width = b.route + "%";
+    var card = document.getElementById("rhumCard"), ban = document.getElementById("banner");
+    if (b.arrive) {
+      card.classList.add("arrive-on");
+      ban.textContent = "";
+      ban.appendChild(document.createTextNode("🏁 Arrivé à Pointe-à-Pitre 🎉"));
+      var sm = document.createElement("small"); sm.textContent = b.arriveQuand; ban.appendChild(sm);
+      set("rkC", "en " + b.categorie);
+      set("rnL", "⛵ " + b.bateau + " · " + b.rangFinal);
+      set("s1", b.temps); set("s1l", b.tempsLabel);
+      set("s2", b.moyenne); set("s2l", b.moyenneLabel);
+      set("s3", b.apresVainqueur); set("s3l", "après le vainqueur " + b.vainqueur);
+      set("routeTxt", "100 % · arrivé");
+      document.getElementById("fill").style.width = "100%";
+    } else { card.classList.remove("arrive-on"); }
     var n = document.getElementById("rnN");
     n.style.fontSize = "";
     var px = parseFloat(getComputedStyle(n).fontSize);
