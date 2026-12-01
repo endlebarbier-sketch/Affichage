@@ -53,7 +53,7 @@
   .big .bn { font-size: 3.6vh; font-weight: 700; }
   .big .bm { font-size: 2.1vh; color: var(--muted); margin-top: .3vh; }
   .wnow { font-size: 7vh; font-weight: 700; line-height: 1.05; }
-  .wsub { font-size: 2.4vh; color: var(--muted); margin: .6vh 0 1vh; }
+  .wsub { font-size: 2.4vh; color: var(--muted); margin: .3vh 0 .6vh; }
   .libre { grid-area: libre; background: rgba(107,15,42,.72); box-shadow: inset 0 0 0 .4vh rgba(255,255,255,.18); }
   .libre .label { color: rgba(255,255,255,.75); }
   .libre-body { flex: 1; display: flex; align-items: center; gap: 2vw; min-height: 0; }
@@ -82,9 +82,14 @@
   .flake { position: absolute; top: -4vh; background: #fff; border-radius: 50%; animation: fall linear infinite; will-change: transform; }
   @keyframes fall { to { transform: translate3d(var(--dx, 0), 112vh, 0); } }
   .noel { grid-area: noel; padding: 1.1vh 2vw; }
-  .noel-row { display: flex; align-items: center; justify-content: space-between; gap: 2vw; }
-  .noel-emo { font-size: 5vh; line-height: 1; white-space: nowrap; }
-  .noel-txt { font-size: 4.2vh; font-weight: 800; letter-spacing: .02em; flex: 1; text-align: center; color: var(--noel-text, #fff); }
+  .noel-row { display: flex; align-items: center; justify-content: space-between; gap: 1.6vw; }
+  .noel-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .7vh; }
+  .noel-head { display: flex; align-items: center; justify-content: center; gap: 1vw; }
+  .noel-sep { width: .25vh; align-self: stretch; background: rgba(246,200,95,.5); border-radius: .2vh; }
+  .vac-line { display: flex; align-items: center; justify-content: center; gap: 1.4vw; }
+  .noel-sub { font-size: 2.2vh; font-weight: 600; color: var(--noel-text, #fff); opacity: .88; }
+  .noel-emo { font-size: 4.4vh; line-height: 1; white-space: nowrap; }
+  .noel-txt { font-size: 3.5vh; font-weight: 800; letter-spacing: .01em; text-align: center; white-space: nowrap; color: var(--noel-text, #fff); }
   .advent { display: flex; gap: .5vw; align-items: center; color: var(--noel-text, #fff); }
   .advent i { width: 1.6vh; height: 1.6vh; border-radius: 50%; border: .22vh solid currentColor; opacity: .5; display: block; }
   .advent i.on { background: currentColor; opacity: 1; }
@@ -104,7 +109,7 @@
   html[data-noel="a"] #garland { top: 0; height: 5.5vh; }
   html[data-noel="a"] #garland::before { content: ""; position: absolute; left: 0; right: 0; top: .5vh; height: .25vh; background: #3b2626; }
 
-  @media (max-aspect-ratio: 1/1) { .noel-row { flex-wrap: wrap; justify-content: center; } .noel-txt { font-size: 5.5vw; } .noel-emo { font-size: 7vw; } }
+  @media (max-aspect-ratio: 1/1) { .noel-row { flex-wrap: wrap; justify-content: center; } .noel-col { flex-basis: 100%; } .noel-sep { display: none; } .noel-txt { font-size: 4.6vw; white-space: normal; } .noel-emo { font-size: 6vw; } .noel-sub { font-size: 3.4vw; } }
 </style>
 </head>
 <body>
@@ -141,9 +146,15 @@
 
   <section class="card noel" id="noelCard">
     <div class="noel-row">
-      <div class="noel-emo" id="noelEmo"></div>
-      <div class="noel-txt" id="noelTxt"></div>
-      <div class="advent" id="advent"></div>
+      <div class="noel-col">
+        <div class="noel-head"><span class="noel-emo" id="noelEmo"></span><span class="noel-txt" id="noelTxt"></span></div>
+        <div class="advent" id="advent"></div>
+      </div>
+      <div class="noel-sep" id="vacSep"></div>
+      <div class="noel-col" id="vacCol">
+        <div class="noel-head"><span class="noel-emo">🎁</span><span class="noel-txt" id="vacTxt"></span></div>
+        <div class="vac-line"><div class="advent" id="vacDots"></div><div class="noel-sub" id="vacSub"></div></div>
+      </div>
     </div>
   </section>
 </div>
@@ -362,6 +373,8 @@
 
   // ===== Thème Noël : compte à rebours, calendrier de l’Avent, neige et guirlande =====
   function renderNoel(now) {
+    // Début des vacances : modifier ici la date (mois de 1 à 12) et le texte affiché
+    var VAC = { annee: 2026, mois: 12, jour: 18, debut: [2026, 12, 1], label: "vendredi 18 décembre" };
     var card = document.getElementById("noelCard");
     if (!card) return;
     var t = document.documentElement.getAttribute("data-noel") || "a";
@@ -385,6 +398,21 @@
       var on = (k + 1) <= upTo, last = (k === 24);
       adv.childNodes[k].className = (last ? "last " : "") + (on ? "on" : "");
     }
+    // --- compte à rebours des vacances ---
+    var vd = new Date(VAC.annee, VAC.mois - 1, VAC.jour), vt = document.getElementById("vacTxt"), vs = document.getElementById("vacSub");
+    var dv = Math.round((vd - today) / 86400000);
+    if (dv > 1) {
+      vt.textContent = "Plus que " + dv + " jours avant les vacances";
+      vs.textContent = VAC.label;
+    } else if (dv === 1) { vt.textContent = "Les vacances, c’est demain !"; vs.textContent = VAC.label; }
+    else if (dv === 0) { vt.textContent = "Les vacances, c’est aujourd’hui !"; vs.textContent = "Dernier jour avant la pause 🎉"; }
+    else { vt.textContent = "Bonnes vacances !"; vs.textContent = "Profitez-en bien"; }
+    // un rond par jour du calendrier (week-ends compris) entre le début et les vacances
+    var jt = [];
+    for (var x2 = new Date(VAC.debut[0], VAC.debut[1] - 1, VAC.debut[2]); x2 <= vd; x2.setDate(x2.getDate() + 1)) { jt.push(new Date(x2)); }
+    var vdots = document.getElementById("vacDots");
+    if (vdots.childNodes.length !== jt.length) { vdots.textContent = ""; for (var q = 0; q < jt.length; q++) vdots.appendChild(document.createElement("i")); }
+    for (var r = 0; r < jt.length; r++) vdots.childNodes[r].className = (r === jt.length - 1 ? "last " : "") + (jt[r] <= today ? "on" : "");
   }
   function decor() {
     var t = document.documentElement.getAttribute("data-noel");
