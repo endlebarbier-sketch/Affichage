@@ -402,9 +402,9 @@
     var vd = new Date(VAC.annee, VAC.mois - 1, VAC.jour), vt = document.getElementById("vacTxt"), vs = document.getElementById("vacSub");
     var dv = Math.round((vd - today) / 86400000);
     if (dv > 1) {
-      vt.textContent = "Plus que " + dv + " jours avant les vacances";
+      vt.textContent = "Plus que " + dv + " dodos avant les vacances";
       vs.textContent = VAC.label;
-    } else if (dv === 1) { vt.textContent = "Les vacances, c’est demain !"; vs.textContent = VAC.label; }
+    } else if (dv === 1) { vt.textContent = "Plus qu’un dodo avant les vacances !"; vs.textContent = VAC.label; }
     else if (dv === 0) { vt.textContent = "Les vacances, c’est aujourd’hui !"; vs.textContent = "Dernier jour avant la pause 🎉"; }
     else { vt.textContent = "Bonnes vacances !"; vs.textContent = "Profitez-en bien"; }
     // un rond par jour du calendrier (week-ends compris) entre le début et les vacances
