@@ -57,7 +57,30 @@
   .libre { grid-area: libre; background: rgba(107,15,42,.72); box-shadow: inset 0 0 0 .4vh rgba(255,255,255,.18); }
   .libre .label { color: rgba(255,255,255,.75); }
   .libre-body { flex: 1; display: flex; align-items: center; gap: 2vw; min-height: 0; }
-  .libre-body .editable { color: #ffffff; font-weight: 600; align-self: stretch; font-size: 3.2vh; line-height: 1.3; }
+  .ev-titre { color: #f6c85f; font-size: .95em; font-weight: 700; letter-spacing: .12em; margin-bottom: .5em; padding-bottom: .35em; border-bottom: .2vh solid rgba(246,200,95,.55); }
+  .ev-cols { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.2em; align-items: stretch; }
+  .ev-liste { display: flex; flex-direction: column; justify-content: space-around; }
+  .ev-liste div { font-size: 1.05em; font-weight: 600; line-height: 1.2; padding: .3em 0; border-bottom: .15vh solid rgba(255,255,255,.18); }
+  .libre { position: relative; overflow: visible !important; }
+  html[data-noel="a"] .libre { animation: evglow 3.2s ease-in-out infinite; }
+  @keyframes evglow { 0%,100% { box-shadow: inset 0 0 0 .3vh rgba(246,200,95,.6), 0 0 1vh .1vh rgba(246,200,95,.25); } 50% { box-shadow: inset 0 0 0 .3vh rgba(255,236,170,.95), 0 0 2.6vh .6vh rgba(246,200,95,.6); } }
+  .gl { position: absolute; z-index: 3; font-style: normal; color: #fff3c4; pointer-events: none; opacity: 0; animation: evtw 2.4s ease-in-out infinite; }
+  .g1 { left: 6%; top: -1.2vh; font-size: 2.2vh; animation-delay: 0s; }
+  .g2 { left: 30%; top: -1.6vh; font-size: 2.6vh; animation-delay: .7s; }
+  .g3 { left: 58%; top: -1.1vh; font-size: 2vh; animation-delay: 1.4s; }
+  .g4 { right: 4%; top: -1.5vh; font-size: 2.6vh; animation-delay: .3s; }
+  .g5 { right: -1vh; top: 45%; font-size: 2.2vh; animation-delay: 1.1s; }
+  .g6 { right: 22%; bottom: -1.2vh; font-size: 2.2vh; animation-delay: 1.8s; }
+  .g7 { left: 40%; bottom: -1.6vh; font-size: 2.6vh; animation-delay: .5s; }
+  .g8 { left: -1vh; top: 50%; font-size: 2.2vh; animation-delay: 1.6s; }
+  @keyframes evtw { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0deg); } 50% { opacity: 1; transform: scale(1.2) rotate(30deg); } }
+  @media (prefers-reduced-motion: reduce) { .gl { animation: none; opacity: .8; } html[data-noel="a"] .libre { animation: none; } }
+  .ev-liste div:last-child { border-bottom: 0; }
+  .ev-droite { display: flex; flex-direction: column; justify-content: space-around; padding-left: 1.2em; border-left: .2vh solid rgba(246,200,95,.55); }
+  .ev-rdv { font-size: 1em; font-weight: 600; line-height: 1.25; }
+  .ev-rdv b { display: block; color: #f6c85f; font-size: 1.5em; font-weight: 700; line-height: 1.1; }
+  .ev-fin { color: rgba(255,255,255,.92); font-size: 1.05em; font-weight: 600; line-height: 1.25; }
+  .libre-body .editable { color: #ffffff; font-weight: 600; align-self: stretch; font-size: 7vh; line-height: 1.2; }
   .sign { flex: 0 0 auto; height: 16vh; width: auto; }
   .meteo { grid-area: meteo; }
   .editable { flex: 1; font-size: 3.4vh; line-height: 1.35; outline: none; white-space: pre-wrap; overflow: auto; }
@@ -130,7 +153,7 @@
     <div id="upcoming"></div>
   </section>
 
-  <section class="card libre">
+  <section class="card libre"><i class="gl g1">✦</i><i class="gl g2">✨</i><i class="gl g3">✦</i><i class="gl g4">✨</i><i class="gl g5">✦</i><i class="gl g6">✦</i><i class="gl g7">✨</i><i class="gl g8">✦</i>
     <div class="label">Information</div>
     <div class="libre-body">
       <div class="editable" id="libre" contenteditable="true" spellcheck="false" data-ph="Cliquer pour écrire un message, une consigne, un menu…"></div>
@@ -311,11 +334,16 @@
     while (el.scrollHeight > el.clientHeight + 1 && px > 12) { px -= 1; el.style.fontSize = px + "px"; }
   }
   // Texte fixe de l’espace libre : écrire entre les guillemets (\n pour un retour à la ligne). Laisser vide pour pouvoir taper au clavier.
-  var TEXTE_LIBRE = "⚠️ EPI OBLIGATOIRES ⚠️\n\nSur le chantier, on les porte en permanence 👷\n\n⛑️ Casque\n🥾 Chaussures de sécurité\n🧤 Gants\n🎧 Protections auditives\n🥽 Lunettes de protection";
+  var TEXTE_LIBRE = "📅 VENDREDI 18 DÉCEMBRE 🎄\n⏰ Rendez-vous au bureau à 8h30\n\n🗳️ Élection des délégués du personnel\n🥐 Petit déjeuner\n📸 Photo de groupe annuelle\n\n🤝 Présence demandée à tous";
+  // Version mise en forme (optionnelle) : si renseignée, elle remplace TEXTE_LIBRE à l’écran. Mettre "" pour revenir au texte simple.
+  var TEXTE_LIBRE_HTML = '<div class="ev-titre">📅 VENDREDI 18 DÉCEMBRE 🎄</div><div class="ev-cols"><div class="ev-liste"><div>🗳️ Élection des délégués du personnel</div><div>🥐 Petit déjeuner</div><div>📸 Photo de groupe annuelle</div></div><div class="ev-droite"><div class="ev-rdv"><span>⏰ Rendez-vous au bureau</span><b>à 8h30</b></div><div class="ev-fin">🤝 Présence demandée à tous</div></div></div>';
   ["libre"].forEach(function (id) {
     var el = document.getElementById(id), k = "tv-" + id;
     try { var v = localStorage.getItem(k); if (v) el.textContent = v; } catch (e) {}
-    if (TEXTE_LIBRE) { el.textContent = TEXTE_LIBRE; el.contentEditable = "false"; }
+    if (TEXTE_LIBRE) {
+      el.contentEditable = "false";
+      if (TEXTE_LIBRE_HTML) el.innerHTML = TEXTE_LIBRE_HTML; else el.textContent = TEXTE_LIBRE;
+    }
     fitText(el);
     window.addEventListener("resize", function () { fitText(el); });
     window.addEventListener("load", function () { fitText(el); });
