@@ -334,9 +334,9 @@
     while (el.scrollHeight > el.clientHeight + 1 && px > 12) { px -= 1; el.style.fontSize = px + "px"; }
   }
   // Texte fixe de l’espace libre : écrire entre les guillemets (\n pour un retour à la ligne). Laisser vide pour pouvoir taper au clavier.
-  var TEXTE_LIBRE = "📅 VENDREDI 18 DÉCEMBRE 🎄\n⏰ Rendez-vous au bureau à 8h30\n\n🗳️ Élection des délégués du personnel\n🥐 Petit déjeuner\n📸 Photo de groupe annuelle\n\n🤝 Présence demandée à tous";
+  var TEXTE_LIBRE = "📅 VENDREDI 18 DÉCEMBRE 🎄\n⏰ Rendez-vous au bureau à 8h\n\n🗳️ Élection des délégués du personnel\n🥐 Petit déjeuner\n📸 Photo de groupe annuelle\n\n🤝 Présence demandée à tous";
   // Version mise en forme (optionnelle) : si renseignée, elle remplace TEXTE_LIBRE à l’écran. Mettre "" pour revenir au texte simple.
-  var TEXTE_LIBRE_HTML = '<div class="ev-titre">📅 VENDREDI 18 DÉCEMBRE 🎄</div><div class="ev-cols"><div class="ev-liste"><div>🗳️ Élection des délégués du personnel</div><div>🥐 Petit déjeuner</div><div>📸 Photo de groupe annuelle</div></div><div class="ev-droite"><div class="ev-rdv"><span>⏰ Rendez-vous au bureau</span><b>à 8h30</b></div><div class="ev-fin">🤝 Présence demandée à tous</div></div></div>';
+  var TEXTE_LIBRE_HTML = '<div class="ev-titre">📅 VENDREDI 18 DÉCEMBRE 🎄</div><div class="ev-cols"><div class="ev-liste"><div>🗳️ Élection des délégués du personnel</div><div>🥐 Petit déjeuner</div><div>📸 Photo de groupe annuelle</div></div><div class="ev-droite"><div class="ev-rdv"><span>⏰ Rendez-vous au bureau</span><b>à 8h</b></div><div class="ev-fin">🤝 Présence demandée à tous</div></div></div>';
   ["libre"].forEach(function (id) {
     var el = document.getElementById(id), k = "tv-" + id;
     try { var v = localStorage.getItem(k); if (v) el.textContent = v; } catch (e) {}
