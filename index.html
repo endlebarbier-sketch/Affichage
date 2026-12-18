@@ -61,6 +61,16 @@
   .ev-cols { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.2em; align-items: stretch; }
   .ev-liste { display: flex; flex-direction: column; justify-content: space-around; }
   .ev-liste div { font-size: 1.05em; font-weight: 600; line-height: 1.2; padding: .3em 0; border-bottom: .15vh solid rgba(255,255,255,.18); }
+  .vacances { display: none;  }
+  .grid.vac-on { grid-template-areas: "time fetes" "vac vac"; grid-template-rows: 1.15fr 1fr; }
+  .grid.vac-on .noel { display: none; }
+  .grid.vac-on .libre, .grid.vac-on .meteo { display: none; }
+  .grid.vac-on .vacances { display: flex; grid-area: vac; position: relative; align-items: center; justify-content: space-evenly; text-align: center; background: linear-gradient(135deg, rgba(16,88,54,.9), rgba(107,15,42,.88)); box-shadow: inset 0 0 0 .4vh rgba(246,200,95,.75); animation: evglow 3.2s ease-in-out infinite; overflow: visible; }
+  .vc-top { color: #f6c85f; font-size: 7vh; font-weight: 800; letter-spacing: .03em; line-height: 1; }
+  .vc-mid { color: #fff; font-size: 5.2vh; font-weight: 600; line-height: 1.1; }
+  .vc-noel { color: #fff3c4; font-size: 8vh; font-weight: 800; line-height: 1; text-shadow: 0 0 1.4vh rgba(246,200,95,.5); }
+  .vc-bas { color: #fff; font-size: 4.4vh; font-weight: 600; line-height: 1.1; }
+  @media (prefers-reduced-motion: reduce) { .grid.vac-on .vacances { animation: none; } }
   .libre { position: relative; overflow: visible !important; }
   html[data-noel="a"] .libre { animation: evglow 3.2s ease-in-out infinite; }
   @keyframes evglow { 0%,100% { box-shadow: inset 0 0 0 .3vh rgba(246,200,95,.6), 0 0 1vh .1vh rgba(246,200,95,.25); } 50% { box-shadow: inset 0 0 0 .3vh rgba(255,236,170,.95), 0 0 2.6vh .6vh rgba(246,200,95,.6); } }
@@ -165,6 +175,12 @@
     <div class="wnow" id="wnow">Chargement…</div>
     <div class="wsub" id="wsub"></div>
     <div id="wdays"></div>
+  </section>
+  <section class="card vacances" id="vacances"><i class="gl g1">✦</i><i class="gl g2">✨</i><i class="gl g3">✦</i><i class="gl g4">✨</i><i class="gl g5">✦</i><i class="gl g6">✦</i><i class="gl g7">✨</i><i class="gl g8">✦</i>
+    <div class="vc-top">🎄 C’est les vacances ! 🎄</div>
+    <div class="vc-mid">Bonnes fêtes de fin d’année à tous</div>
+    <div class="vc-noel">✨ Joyeux Noël ✨</div>
+    <div class="vc-bas">Profitez bien, on se retrouve en 2027 ! 🥂</div>
   </section>
 
   <section class="card noel" id="noelCard">
@@ -312,10 +328,20 @@
   }
 
   var lastDay = "";
+
+  // Message « vacances » : remplace toute la partie basse du vendredi 18/12 à 17h jusqu’au dimanche 3/01 inclus.
+  var VAC_MSG = { debut: new Date(2026, 11, 18, 17, 0), fin: new Date(2027, 0, 4, 0, 0) };
+  function renderVacMsg(now) {
+    var g = document.querySelector(".grid");
+    if (!g) return;
+    var on = now >= VAC_MSG.debut && now < VAC_MSG.fin;
+    if (on) g.classList.add("vac-on"); else g.classList.remove("vac-on");
+  }
   function tick() {
     var now = new Date();
     document.getElementById("hm").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes());
     renderNoel(now);
+    renderVacMsg(now);
     var dk = key(now);
     if (dk !== lastDay) {
       lastDay = dk;
